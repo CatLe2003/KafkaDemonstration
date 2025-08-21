@@ -1,0 +1,37 @@
+# Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Docker
+Dockerfile*
+docker-compose*
+
+# Logs
+*.log
+
+# Test results - exclude XML test results but keep pom.xml
+**/target/**/*.xml
+**/surefire-reports/**/*.xml
+**/failsafe-reports/**/*.xml
+
+# Temporary files
+*.tmp
+*.temp
+
+# Spring Boot
+!.mvn/wrapper/maven-wrapper.properties

@@ -1,0 +1,142 @@
+# ConfigMap for logging-service configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: logging-config
+  labels:
+    app: logging-service
+data:
+  # Application Configuration
+  spring.application.name: "hospital-logging-service"
+  server.port: "8081"
+  
+  # Kafka Configuration
+  kafka.topic: "hospital-events"
+  kafka.topic.auth: "auth-events"
+  kafka.topic.patient: "patient-events"
+  kafka.topic.dlt: "hospital-events-dlt"
+  
+  # Kafka Consumer Configuration
+  kafka.consumer.group-id: "hospital-logging-service"
+  kafka.consumer.auto-offset-reset: "earliest"
+  kafka.consumer.enable-auto-commit: "false"
+  kafka.consumer.max-poll-records: "10"
+  kafka.consumer.session-timeout-ms: "30000"
+  kafka.consumer.heartbeat-interval-ms: "10000"
+  
+  # Logging Configuration
+  logging.level.com.example.demo: "DEBUG"
+  logging.level.org.springframework.kafka: "INFO"
+  logging.level.org.mongodb.driver: "INFO"
+
+  spring.data.mongodb.uri: "mongodb://admin:anhchi7103@mongodb-service.default.svc.cluster.local:27017"
+  spring.data.mongodb.database: "hospital_logs"
+
+  # Spring Boot Actuator
+  management.endpoints.web.exposure.include: "health,info,metrics,kafka"
+  management.endpoint.health.show-details: "always"
+---
+# Kubernetes configuration for logging-service service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logging
+  labels:
+    app: logging-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: logging-service
+  template:
+    metadata:
+      labels:
+        app: logging-service
+    spec:
+      containers:
+      - name: logging-service
+        image: catle2003/logging-service:latest
+        ports:
+        - containerPort: 8081
+        resources:
+          limits:
+            cpu: "1"
+            memory: "1Gi"
+          requests:
+            cpu: "0.5"
+            memory: "512Mi"
+        env:
+        # MongoDB Configuration (sensitive data as env vars)
+        - name: SPRING_DATA_MONGODB_URI
+          value: "mongodb://admin:anhchi7103@mongodb-service.default.svc.cluster.local:27017"
+        - name: SPRING_DATA_MONGODB_DATABASE
+          value: "hospital_logs"
+        
+        # Kafka Bootstrap Servers (cluster-specific)
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "anhchi-kafka-bootstrap.kafka.svc.cluster.local:9092"
+        
+        # JVM Configuration
+        - name: JAVA_OPTS
+          value: "-Xms256m -Xmx512m -XX:+UseG1GC"
+        
+        envFrom:
+        - configMapRef:
+            name: logging-config
+        
+        livenessProbe:
+          httpGet:
+            path: /actuator/health
+            port: 8081
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 3
+        
+        readinessProbe:
+          httpGet:
+            path: /actuator/health
+            port: 8081
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+--- 
+# Service definition for logging-service
+apiVersion: v1
+kind: Service
+metadata:
+  name: logging-service
+  labels:
+    app: logging-service
+spec:
+  selector:
+    app: logging-service
+  ports:
+  - name: http
+    port: 8081
+    targetPort: 8081
+    protocol: TCP
+  - name: actuator
+    port: 9090
+    targetPort: 8081
+    protocol: TCP
+  type: ClusterIP
+---
+# NodePort Service for external access (optional)
+apiVersion: v1
+kind: Service
+metadata:
+  name: logging-service-nodeport
+  labels:
+    app: logging-service
+spec:
+  selector:
+    app: logging-service
+  ports:
+  - name: http
+    port: 8081
+    targetPort: 8081
+    nodePort: 30081
+    protocol: TCP
+  type: NodePort

@@ -1,0 +1,40 @@
+1. Turn on Kubernetes on Docker Desktop
+2. Git clone 
+3. Build Docker Image for Authentication Service and Logging Service
+
+docker build -t catle2003/simple-auth:latest .
+docker push catle2003/simple-auth:latest 
+
+docker build -t catle2003/logging-service:latest .
+docker push catle2003/logging-service:latest 
+
+
+4. Starting Kafka on Kubernetes cluster 
+
+kubectl create namespace kafka
+
+kubectl create -f 'https://strimzi.io/install/latest?namespace=kafka' -n kafka
+
+5. Go to k8s_config directory, create Kubernetes resources for Kafka
+
+kubectl.exe apply -f .\kafka.yaml 
+
+6. Run others resources
+
+ kubectl.exe apply -f .
+
+7. Run Authentication Service and Logging Service in application folder
+
+kubectl.exe apply -f .\logging-service.yaml 
+kubectl.exe apply -f .\simple-auth.yaml 
+
+8. Logging to Event Log DB
+
+mongodb://admin:anhchi7103@localhost:27017/hospital_logs?authSource=admin
+
+Nhớ tắt MongoDB Server
+
+
+    
+
+

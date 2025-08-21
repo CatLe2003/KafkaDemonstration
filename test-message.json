@@ -1,0 +1,1 @@
+{"eventType": "USER_LOGIN", "sourceService": "auth-service", "userId": "test-user-123", "timestamp": "2025-08-14T18:35:00", "eventData": {"action": "login", "ip": "192.168.1.100", "userAgent": "Mozilla/5.0"}, "status": "SUCCESS", "traceId": "trace-123"}

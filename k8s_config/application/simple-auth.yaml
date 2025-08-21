@@ -1,0 +1,62 @@
+# Kubernetes configuration for simple-auth service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simple-auth
+  labels:
+    app: simple-auth
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: simple-auth
+  template:
+    metadata:
+      labels:
+        app: simple-auth
+    spec:
+      containers:
+      - name: simple-auth
+        image: catle2003/simple-auth:latest
+        ports:
+        - containerPort: 3000
+        # resources:
+        #   limits:
+        #     cpu: "0.5"
+        #     memory: "512Mi"
+        #   requests:
+        #     cpu: "0.2"
+        #     memory: "256Mi"
+        env:
+        - name: DB_HOST
+          value: "mysql-service.default.svc.cluster.local"  # This is the key fix!
+        - name: DB_PORT
+          value: "3306"
+        - name: DB_USER
+          value: "admin"
+        - name: DB_PASSWORD
+          value: "anhchi7103"
+        - name: DB_NAME
+          value: "hospital_management"
+        - name: SESSION_SECRET
+          value: "anhchi7103"
+        - name: JWT_SECRET
+          value: "anhchi7103"
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "anhchi-kafka-bootstrap.kafka.svc.cluster.local:9092"
+        - name: NODE_ENV
+          value: "production"
+--- 
+# Service definition for simple-auth
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: simple-auth-service
+spec:
+  selector:
+    app: simple-auth
+  ports:
+  - port: 3000
+    targetPort: 3000
+  type: LoadBalancer
